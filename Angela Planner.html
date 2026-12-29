@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Angel Planner</title>
+<meta name="claude:search" content="A pastel glass-effect personal planner with cute mascots. Hourly, daily, weekly and monthly calendar notes, a task progress bar, and separate Work and Off-day spaces. The Work space tracks a 2027 visual design master plan as a Gantt timeline. Similar to a daily planner or habit tracker dashboard.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ===== THEME TOKENS: edit colours here ===== */
+:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--ink:#1d1b2e;--mut:#7a7890;--glass:rgba(255,255,255,.55);--edge:rgba(255,255,255,.85);--sh:0 8px 32px rgba(120,100,200,.15);
+--fill:rgba(255,255,255,.55);--solid:#f6f3ff;--dk:#1d1b2e;--dkt:#fff;--veil:rgba(0,0,0,0);--base:#f7f5ff;
+--acc:#8b6fe0;--bg1:#ffe3d0;--bg2:#d6e2ff;--bg3:#f0d6ff;--ok:#5fc48d}
+:root[data-space=off]{--acc:#ff8a65;--bg1:#fff0b8;--bg2:#ffd3e4;--bg3:#ffe1cc}
+:root[data-space=home]{--acc:#5aa9e6;--bg1:#d9f5e6;--bg2:#d6e6ff;--bg3:#ffe3f1}
+/* home page */
+.hm{display:grid;gap:16px}.hm .card{margin:0}.hm h3{margin:0}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px}
+.qt{text-align:center;padding:26px 20px}.qt p{margin:6px auto;max-width:640px;font-size:clamp(17px,2.6vw,24px);font-weight:600;letter-spacing:-.02em;line-height:1.4}.qt small{color:var(--mut)}
+.per{display:inline-flex;gap:4px;padding:4px;border-radius:99px;background:var(--fill)}.per button{border:0;background:none;padding:5px 16px;border-radius:99px;font-size:12px;font-weight:500}.per button.on{background:var(--dk);color:var(--dkt)}
+.clk{margin-top:2px;color:var(--mut);font-variant-numeric:tabular-nums}
+.wx{border:1px solid var(--edge);background:var(--fill);border-radius:99px;padding:7px 14px;font-size:12.5px;font-weight:500}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;font:400 14px/1.5 Poppins,system-ui,sans-serif;color:var(--ink);min-height:100vh;background:linear-gradient(var(--veil),var(--veil)),radial-gradient(circle at 8% 15%,var(--bg1),transparent 45%),radial-gradient(circle at 92% 8%,var(--bg2),transparent 45%),radial-gradient(circle at 60% 100%,var(--bg3),transparent 55%),var(--base);background-attachment:fixed;transition:background .4s}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:1180px;margin:auto;padding:16px}
+.glass{background:var(--glass);backdrop-filter:blur(22px) saturate(1.4);-webkit-backdrop-filter:blur(22px) saturate(1.4);border:1px solid var(--edge);box-shadow:var(--sh);border-radius:24px}
+.mut{color:var(--mut)}
+/* top bar + space switch */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px}
+.sw{display:flex;gap:4px;padding:4px;border-radius:99px;background:var(--fill)}
+.sw button,.sub button{border:0;background:none;padding:8px 16px;border-radius:99px;font-weight:500}
+.sw button.on{background:var(--acc);color:#fff;box-shadow:0 4px 14px color-mix(in srgb,var(--acc) 50%,transparent)}
+.ban{margin:12px 0;padding:9px 18px;border-radius:16px;font-size:13px;background:color-mix(in srgb,var(--acc) 16%,transparent);border:1px solid color-mix(in srgb,var(--acc) 40%,transparent)}
+.ban b{background:var(--acc);color:#fff;padding:2px 10px;border-radius:99px;font-size:11px;letter-spacing:.06em;margin-right:8px}
+/* hero + mascots */
+.hero{text-align:center;padding:6px 0 4px}
+.dn{display:inline-flex;align-items:center;gap:4px;padding:4px;border-radius:99px;background:var(--fill);border:1px solid var(--edge)}
+.dn button{border:0;background:none;padding:4px 12px;border-radius:99px}
+.dn span{padding:0 10px;font-weight:500;font-size:13px}
+h1{margin:10px 0 0;font-size:clamp(34px,7vw,58px);font-weight:700;letter-spacing:-.035em;line-height:1.1}
+.mascs{display:flex;gap:20px;justify-content:center;flex-wrap:wrap;margin:22px 0 10px}
+.mb{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:10px}
+.chip{padding:6px 14px;border-radius:14px;background:var(--glass);border:1px solid var(--edge);backdrop-filter:blur(12px);font-size:12px;font-weight:600;text-align:left;line-height:1.3}
+.chip small{display:block;font-weight:400;color:var(--mut);font-size:10.5px}
+.mb.on .chip{background:var(--dk);color:var(--dkt)}.mb.on .chip small{color:inherit;opacity:.7}
+.m{width:84px;height:80px;position:relative;background:radial-gradient(circle at 35% 25%,rgba(255,255,255,.7),transparent 45%),var(--c);box-shadow:inset -6px -8px 14px rgba(0,0,0,.08),0 14px 18px -10px var(--c);animation:fl 3.4s ease-in-out infinite;transition:transform .2s}
+.m::before,.m::after{content:"";position:absolute;bottom:-7px;width:24px;height:13px;border-radius:50%;background:var(--c)}
+.m::before{left:18%}.m::after{right:18%}
+.mb:nth-child(2) .m{animation-delay:-.7s}.mb:nth-child(3) .m{animation-delay:-1.4s}.mb:nth-child(4) .m{animation-delay:-2.1s}.mb:nth-child(5) .m{animation-delay:-2.8s}
+.mb:hover .m{transform:translateY(-6px) scale(1.06)}
+.m i{position:absolute;top:36%;width:7px;height:10px;border-radius:50%;background:#33284d}
+.m i:first-child{left:32%}.m i:nth-child(2){right:32%}
+.m b{position:absolute;left:50%;top:55%;width:16px;height:8px;margin-left:-8px;border-bottom:3px solid #33284d;border-radius:0 0 16px 16px}
+.m u{position:absolute;top:52%;width:12px;height:7px;border-radius:50%;background:#ff8fb0;opacity:.5}
+.m u:nth-of-type(1){left:17%}.m u:nth-of-type(2){right:17%}
+.s0{border-radius:50% 50% 46% 46%/62% 62% 38% 38%}.s1{border-radius:40%}.s2{border-radius:63% 37% 54% 46%/55% 48% 52% 45%}.s3{border-radius:50% 50% 44% 44%/72% 72% 28% 28%}.s4{border-radius:28%}
+.mini{width:30px;height:28px;animation:none}.mini::before,.mini::after{display:none}.mini i{width:4px;height:5px}.mini b{width:8px;height:4px;margin-left:-4px;border-width:2px}
+@keyframes fl{50%{translate:0 -6px}}
+@media(prefers-reduced-motion:reduce){.m{animation:none}}
+/* sub tabs + layout */
+.sub{display:flex;gap:4px;padding:6px;margin:14px 0;overflow-x:auto;border-radius:99px}
+.sub button{white-space:nowrap}.sub button.on{background:var(--dk);color:var(--dkt)}
+.cols{display:grid;grid-template-columns:1fr 320px;gap:16px;align-items:start}
+.cols.full{grid-template-columns:1fr}
+@media(max-width:860px){.cols{grid-template-columns:1fr}}
+.card{padding:18px 20px;margin-bottom:16px}
+h3{margin:0 0 10px;font-size:16px;font-weight:600}h4{margin:14px 0 6px;font-size:13px;font-weight:600}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+/* notes */
+.slot{display:flex;align-items:center;gap:12px;padding:3px 0;border-bottom:1px solid var(--edge)}
+.slot b{width:50px;font-size:12px;color:var(--mut);font-weight:500}.slot.now b{color:var(--acc);font-weight:700}
+.slot input,textarea{flex:1;width:100%;border:0;background:transparent;padding:8px 10px;border-radius:12px;outline:0}
+.slot input:focus,textarea:focus{background:var(--fill);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 50%,transparent)}
+textarea{min-height:92px;resize:vertical;background:var(--fill)}
+::placeholder{color:var(--mut);opacity:.7}
+.li{display:flex;gap:10px;padding:6px 0}.li b{width:50px;color:var(--acc);font-size:12px;flex:none}
+.wk{display:grid;grid-template-columns:repeat(7,minmax(130px,1fr));gap:8px;overflow-x:auto}
+.wd{background:var(--fill);border-radius:16px;padding:10px;min-height:150px;font-size:12px}
+.wd>button{border:0;background:none;font-weight:600;padding:0;margin-bottom:6px}.wd.tod>button{color:var(--acc)}
+.wd p{margin:0 0 5px;padding:4px 8px;border-radius:9px;background:color-mix(in srgb,var(--acc) 14%,transparent);overflow-wrap:anywhere}
+.mg{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;overflow-x:auto}
+.mg>span{text-align:center;font-size:11px;color:var(--mut);font-weight:600}
+.mc{min-height:84px;min-width:70px;border:1px solid var(--edge);background:var(--fill);border-radius:14px;padding:6px;text-align:left;font-size:11px;overflow:hidden}
+.mc.out{opacity:.4}.mc.tod{outline:2px solid var(--acc)}.mc b{display:block;font-size:12px}
+.mc em{display:block;font-style:normal;margin-top:2px;padding:1px 6px;border-radius:7px;background:color-mix(in srgb,var(--acc) 18%,transparent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* task progress card */
+.pct{font-size:56px;font-weight:700;letter-spacing:-.04em;line-height:1.1;display:flex;align-items:baseline;justify-content:space-between}
+.pct small{font-size:44px;margin-right:auto}.pct span{font-size:12px;font-weight:400;letter-spacing:0}
+.bar{display:flex;gap:5px;margin:12px 0}.bar i{flex:1;height:11px;border-radius:9px;background:var(--fill);box-shadow:inset 0 0 0 1px var(--edge)}
+.bar i.on{background:var(--acc)}.bar i.h{background:color-mix(in srgb,var(--acc) 45%,transparent)}
+.task{display:flex;align-items:center;gap:10px;padding:5px 0}.task span{flex:1;overflow-wrap:anywhere}
+.ck{flex:none;width:20px;height:20px;border-radius:50%;border:1.6px solid var(--mut);background:none;color:#fff;font-size:11px;line-height:1;padding:0}
+.ck.on{background:var(--acc);border-color:var(--acc)}.task.d span{text-decoration:line-through;color:var(--mut)}
+.x{border:0;background:none;color:var(--mut);opacity:.5}
+#nt{width:100%;margin-top:10px;border:1px dashed var(--mut);background:transparent;border-radius:14px;padding:9px 12px;outline:0}
+/* master plan */
+.qs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.qs div{background:var(--fill);border-radius:16px;padding:12px;font-size:12px}.qs b{color:var(--acc)}
+.scroll{overflow-x:auto}
+.g{border-collapse:collapse;width:100%;min-width:900px;font-size:12px}
+.g th{font-weight:600;color:var(--mut);padding:6px 2px;text-align:center}.g th:first-child{text-align:left}
+.g td{padding:7px 0;border-top:1px solid var(--edge);text-align:center}
+.g td:first-child{text-align:left;padding-right:10px;position:sticky;left:0;background:var(--solid);min-width:240px;z-index:1}
+.g td:first-child small{display:block;color:var(--mut)}
+.g td i{display:block;height:14px;background:color-mix(in srgb,var(--acc) 30%,transparent)}
+.g td i.l{border-radius:9px 0 0 9px;margin-left:3px}.g td i.r{border-radius:0 9px 9px 0;margin-right:3px}.g td i.l.r{border-radius:9px}
+.g .s1 i{background:var(--acc)}.g .s2 i{background:var(--ok)}
+.g select{border:1px solid var(--edge);background:var(--fill);border-radius:10px;padding:4px 6px;font-size:11px}
+footer{text-align:center;color:var(--mut);font-size:11px;margin:20px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top glass">
+    <div class="logo"><span class="m mini s2" style="--c:#b8a2f5"><i></i><i></i><b></b></span>Angela Planner</div>
+    <nav class="sw" id="sw"></nav>
+    <button class="wx" id="wx" data-a="wx" title="Tap to refresh the weather">🌤️ Weather</button>
+  </header>
+  <div class="ban" id="ban"></div>
+  <section class="hero" id="hero"></section>
+  <nav class="sub glass" id="sub"></nav>
+  <div class="cols" id="app"></div>
+  <footer>Everything you type is saved automatically in this browser. To customise, edit the CONFIG section at the top of the script.</footer>
+</div>
+<script>
+/* ===================== 1. CONFIG (edit me) ===================== */
+const CFG = {
+  key: 'clara-planner-v1',           // browser storage key (change it to start fresh)
+  hourFrom: 6, hourTo: 21,           // hours shown in the hourly view
+  spaces: {                          // the two separate spaces; each has its own notes + tasks
+    work: { name: 'Work Space',    icon: '💼', tag: 'WORK DAY', msg: 'Work notes, tasks and the 2027 master plan live here.' },
+    off:  { name: 'Daily Space', icon: '🌿', tag: 'OFF DAY',  msg: 'Personal plans only. Work stays out of sight.' }
+  },
+  status: ['Not started', 'In progress', 'Done'],
+  months: ['Dec ’26','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+  // mascots double as shortcuts: [view id, title, subtitle, colour]
+  mascots: [['hour','Hourly','by the hour','#ffd95a'],['day','Daily','today’s focus','#ff9fb8'],['week','Weekly','this week','#b8a2f5'],['month','Monthly','this month','#8fd9a8'],['plan','Master plan','2027 tracker','#8ec5ff']]
+};
+/* ===== 2027 Visual Design Master Plan (from your Excel). Format: [task, deliverable, owner, bars] ===== */
+/* bars = 13 characters, Dec 2026 → Dec 2027. X = active month, . = idle */
+const NORTH_STAR = 'Become a Sustainable Global Lighthouse: operational excellence, digital transformation, people development and an internationally recognised visitor experience.';
+const QUARTERS = [
+  ['Q1 · Define + Concepting','Recruit 2 VCD interns; define Immersive Visitor Experience and GTI concept; start E-SOP 3D concepting.'],
+  ['Q2 · Build + Validate','2D/3D key visual for Immersive; validate GTI concept; attach E-SOP 3D to screen; recruit 2 visitor guides.'],
+  ['Q3 · Pilot + Expand','Pilot Immersive and GTI training with SE and Mechatronics; improve 3D e-SOP from feedback.'],
+  ['Q4 · Optimize + Scale','Measure impact, refine, document E-SOP learnings, prepare the 2028 roadmap.']
+];
+const PLAN = [
+  ['Recruitment — 2 VCD interns','Publish vacancy, screen and interview','DKV + HR','XX...........'],
+  ['Recruitment — 2 visitor staff','Publish vacancy, assess sales/marketing and hosting skills','DKV + HR','.....XX......'],
+  ['Immersive — discovery & requirements','Visitor/training audiences, use cases, room requirements, budgeting','DKV + stakeholders','XX...........'],
+  ['Immersive — story & experience concept','Factory narrative: Quality Lab → Production Line; modes and interactions','DKV + Quality + Production','XXX..........'],
+  ['Immersive — room/AV feasibility & budget','Room layout, dome/360° concept feasibility, flexible podium, cost estimate','Facility + IT/Utility + DKV','.XX..........'],
+  ['Immersive — experience prototype','Sample immersive sequence, presentation mode and audience test','Facility + IT/Utility + DKV','...XX........'],
+  ['Immersive — content production','Create validated visual/story content and media assets','DKV','...XXXXXXX...'],
+  ['Immersive — system development & integration','AV, playback, presentation and training-mode integration','DKV + SE + ME + departments','.......XXXX..'],
+  ['Immersive — testing & pilot','Technical rehearsal, pilot visitor/training sessions, feedback','DKV + SE + ME + departments','..........XXX'],
+  ['Immersive — optimization & feedback','Refine experience, SOPs, maintenance and operating guide','DKV + SE + ME + departments','...........XX'],
+  ['GTI — stakeholder needs & concept','Purpose, departments, overseas audience','DKV + departments','XX...........'],
+  ['GTI — room use & program prototype','How immersive room supports training, presentations and group sessions','DKV + departments','.XXXXXX......'],
+  ['GTI — pilot preparation / delivery','Trainer alignment, overseas coordination, materials and pilot','DKV + SE + ME + departments','.......XXXX..'],
+  ['GTI — optimization & feedback','Feedback, learning outcomes','DKV + SE + ME + departments','..........XXX'],
+  ['TQM/New ILTC — stakeholder needs & concept','Purpose, departments, TQM/Kaizen cases','DKV + departments','XX...........'],
+  ['TQM/New ILTC — room use & program prototype','How room supports training, presentations and working station','DKV + departments','.XXXXXX......'],
+  ['TQM/New ILTC — pilot preparation / delivery','Trainer alignment, overseas coordination, materials and pilot','DKV + departments','.......XXXX..'],
+  ['TQM/New ILTC — optimization & feedback','Feedback, learning outcomes','DKV + SE + ME + departments','..........XXX'],
+  ['3D E-SOP — select process & storyboard','Choose first process; approved SOP','DKV + Production','XX...........'],
+  ['3D E-SOP — first prototype','Interactive 3D module and knowledge-check concept','DKV + Production','..XXXXXXX....'],
+  ['3D E-SOP — pilot & revisions','Operator usability, accuracy and learning review','DKV + Production','.........XX..'],
+  ['3D E-SOP — evaluation & backlog','Review outcomes and prioritize next modules','DKV + Production','...........XX'],
+  ['Visual Standardization','Check adoption, gaps and revisions','DKV + departments','XXXXXXXXXXXXX']
+];
+
+/* ===================== 2. HELPERS + STATE ===================== */
+const $ = s => document.querySelector(s), pad = n => String(n).padStart(2, '0');
+const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const parse = s => { const [a, b, c] = s.split('-'); return new Date(+a, b - 1, +c); };
+const add = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return iso(d); };
+const mon = s => add(s, -((parse(s).getDay() + 6) % 7));
+const fmt = (s, o) => parse(s).toLocaleDateString('en-GB', o);
+const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const today = iso(new Date());
+let space = 'home', per = 'day', view = 'hour', date = today, S;
+try { S = JSON.parse(localStorage.getItem(CFG.key)); } catch (e) {}
+S = S || {}; Object.keys(CFG.spaces).forEach(k => S[k] = S[k] || { n: {}, t: [], p: {} });
+const save = () => { try { localStorage.setItem(CFG.key, JSON.stringify(S)); } catch (e) {} };
+const N = k => S[space].n[k] || '';
+const T = d => S[space].t.map((t, i) => ({ ...t, i })).filter(t => t.d === d);
+const items = d => { const a = [], dn = N('d|' + d); if (dn) a.push(['Day', dn]);
+  for (let h = CFG.hourFrom; h <= CFG.hourTo; h++) { const v = N(`h|${d}|${pad(h)}`); if (v) a.push([pad(h) + ':00', v]); } return a; };
+const views = () => [['hour', 'Hourly'], ['day', 'Daily'], ['week', 'Weekly'], ['month', 'Monthly'], ...(space === 'work' ? [['plan', '2027 Master plan']] : [])];
+
+/* ===================== 3. VIEWS ===================== */
+const vHour = () => `<div class="card glass"><h3>${fmt(date, { weekday: 'long', day: 'numeric', month: 'long' })} · by the hour</h3>` +
+  Array.from({ length: CFG.hourTo - CFG.hourFrom + 1 }, (_, i) => { const h = pad(CFG.hourFrom + i), k = `h|${date}|${h}`;
+    return `<label class="slot ${date === today && +h === new Date().getHours() ? 'now' : ''}"><b>${h}:00</b><input data-k="${k}" value="${esc(N(k))}" placeholder="Add a note…"></label>`; }).join('') + '</div>';
+
+const vDay = () => `<div class="card glass"><h3>${fmt(date, { weekday: 'long', day: 'numeric', month: 'long' })} · today’s focus</h3>
+  <textarea data-k="d|${date}" placeholder="What matters today?">${esc(N('d|' + date))}</textarea>
+  <h4>Timeline <button class="x" data-a="view" data-v="hour">edit by the hour →</button></h4>
+  ${items(date).filter(x => x[0] !== 'Day').map(x => `<div class="li"><b>${x[0]}</b><span>${esc(x[1])}</span></div>`).join('') || '<p class="mut">No hourly notes yet.</p>'}</div>`;
+
+const vWeek = () => { const m = mon(date);
+  return `<div class="card glass"><h3>Week of ${fmt(m, { day: 'numeric', month: 'short' })}</h3><textarea data-k="w|${m}" placeholder="Weekly goals and notes…">${esc(N('w|' + m))}</textarea></div>
+  <div class="card glass"><div class="wk">${Array.from({ length: 7 }, (_, i) => { const d = add(m, i);
+    return `<div class="wd ${d === today ? 'tod' : ''}"><button data-a="day" data-d="${d}">${fmt(d, { weekday: 'short', day: 'numeric' })}</button>${items(d).map(x => `<p>${x[0] === 'Day' ? '' : '<b>' + x[0] + '</b> '}${esc(x[1])}</p>`).join('') || '<span class="mut">—</span>'}</div>`; }).join('')}</div></div>`; };
+
+const vMonth = () => { const f = date.slice(0, 8) + '01', s = mon(f), dim = new Date(+date.slice(0, 4), +date.slice(5, 7), 0).getDate(), n = Math.ceil(((parse(f).getDay() + 6) % 7 + dim) / 7) * 7;
+  return `<div class="card glass"><h3>${fmt(f, { month: 'long', year: 'numeric' })}</h3><textarea data-k="m|${date.slice(0, 7)}" placeholder="Monthly goals and notes…">${esc(N('m|' + date.slice(0, 7)))}</textarea></div>
+  <div class="card glass"><div class="mg">${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(d => `<span>${d}</span>`).join('')}${Array.from({ length: n }, (_, i) => { const d = add(s, i), it = items(d);
+    return `<button class="mc ${d.slice(0, 7) === date.slice(0, 7) ? '' : 'out'} ${d === today ? 'tod' : ''}" data-a="day" data-d="${d}"><b>${+d.slice(8)}</b>${it.slice(0, 2).map(x => `<em>${esc(x[1])}</em>`).join('')}${it.length > 2 ? `<small>+${it.length - 2} more</small>` : ''}</button>`; }).join('')}</div></div>`; };
+
+const pills = (n, f) => Array.from({ length: n }, (_, i) => `<i class="${f(i)}"></i>`).join('');
+const vPlan = () => { const p = S.work.p, st = i => p[i] || 0, done = PLAN.filter((_, i) => st(i) === 2).length, pct = Math.round(done / PLAN.length * 100);
+  return `<div class="card glass"><div class="row"><h3>2027 Global Lighthouse — Visual Design Master Plan</h3></div><p class="mut" style="margin:0 0 8px">${NORTH_STAR}</p>
+    <div class="pct">${pct}<small>%</small><span class="mut">${done} of ${PLAN.length} workstreams done</span></div>
+    <div class="bar">${pills(PLAN.length, i => st(i) === 2 ? 'on' : st(i) === 1 ? 'h' : '')}</div></div>
+  <div class="card glass"><div class="qs">${QUARTERS.map(q => `<div><b>${q[0]}</b><br>${q[1]}</div>`).join('')}</div></div>
+  <div class="card glass"><div class="scroll"><table class="g"><thead><tr><th>Workstream</th>${CFG.months.map(m => `<th>${m}</th>`).join('')}<th>Status</th></tr></thead><tbody>
+  ${PLAN.map((r, i) => `<tr class="s${st(i)}"><td>${r[0]}<small>${r[1]} · ${r[2]}</small></td>${[...r[3]].map((c, j) => `<td>${c === 'X' ? `<i class="${r[3][j - 1] === 'X' ? '' : 'l'} ${r[3][j + 1] === 'X' ? '' : 'r'}"></i>` : ''}</td>`).join('')}
+  <td><select data-p="${i}">${CFG.status.map((s, k) => `<option value="${k}" ${k === st(i) ? 'selected' : ''}>${s}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table></div></div>`; };
+
+const side = () => { const t = T(date), dn = t.filter(x => x.x), left = t.filter(x => !x.x), pct = t.length ? Math.round(dn.length / t.length * 100) : 0;
+  const row = x => `<div class="task ${x.x ? 'd' : ''}"><button class="ck ${x.x ? 'on' : ''}" data-a="tog" data-i="${x.i}">${x.x ? '✓' : ''}</button><span>${esc(x.t)}</span><button class="x" data-a="del" data-i="${x.i}" aria-label="Delete">×</button></div>`;
+  return `<aside class="card glass"><div class="row"><h3>Task progress</h3><span>📊</span></div>
+  <div class="pct">${pct}<small>%</small><span class="mut">${dn.length} of ${t.length} completed</span></div>
+  <div class="bar">${pills(t.length || 8, i => i < dn.length ? 'on' : '')}</div>
+  <h4>Remaining (${left.length})</h4>${left.map(row).join('') || '<p class="mut" style="margin:0">All clear ✨</p>'}
+  ${dn.length ? `<h4>Done</h4>${dn.map(row).join('')}` : ''}
+  <input id="nt" placeholder="＋ Add a task for ${date === today ? 'today' : fmt(date, { day: 'numeric', month: 'short' })} (Enter)"><h4>📝 Notes</h4><textarea data-k="pad" placeholder="Write anything you want to remember…">${esc(N('pad'))}</textarea></aside>`; };
+
+/* ===================== 4. RENDER + EVENTS ===================== */
+/* ===================== WEATHER ===================== */
+/* Claude looks up the current weather with web search (runs only on the hosted page, not in a downloaded copy). */
+const WEATHER_CITY = 'Jakarta, Indonesia';   // change this to your city
+let wxData; try { wxData = JSON.parse(localStorage.getItem(CFG.key + '-wx')); } catch (e) {}
+function wxShow(msg) { const b = $('#wx'), w = wxData;
+  b.textContent = msg || (w ? `${String(w.e).slice(0, 4)} ${Math.round(+w.t)}°C · ${String(w.c).slice(0, 28)} · H${Math.round(+w.hi)}° L${Math.round(+w.lo)}° · ☔${Math.round(+w.rain)}%` : '🌤️ Load weather');
+  b.title = w ? `${WEATHER_CITY} · updated ${new Date(w.at).toLocaleTimeString('en-GB', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit' })} WIB · tap to refresh` : 'Tap to load the weather'; }
+async function wxLoad(force) {
+  if (!force && wxData && Date.now() - wxData.at < 18e5) return wxShow();   // refresh at most every 30 minutes
+  try {
+    const sample = window.claude && await window.claude.use('sample'); if (!sample) return wxShow(wxData ? '' : '🌤️ Weather needs the online page');
+    if (!(await sample.limits()).webSearch) return wxShow('🌤️ Weather unavailable');
+    wxShow('🌤️ Checking weather…');
+    const r = await sample.json(`Use web search to find the current weather right now in ${WEATHER_CITY}. Reply with ONLY JSON: {"t": temperature in Celsius (number), "c": short condition like "Partly cloudy", "e": one weather emoji, "hi": today's high in Celsius, "lo": today's low in Celsius, "rain": chance of rain today in percent (number)}`, { webSearch: true, cache: false });
+    if (r && isFinite(+r.t)) { wxData = { ...r, at: Date.now() }; try { localStorage.setItem(CFG.key + '-wx', JSON.stringify(wxData)); } catch (e) {} }
+  } catch (e) {}
+  wxShow();
+}
+/* ===================== HOME PAGE ===================== */
+/* One quote is shown per day, picked automatically by the date. Add or replace lines freely. */
+const QUOTES = ["Small steps today still move you forward.", "Progress, not perfection.", "One calm task at a time is enough.", "You don’t have to do it all, just the next thing.", "Rest is part of the plan, too.", "Be proud of how far you’ve come.", "Today’s effort is tomorrow’s ease.", "Be gentle with yourself and steady with your goals.", "Done is lovelier than perfect.", "Your pace is a good pace.", "Make today a little brighter than yesterday.", "Focus on the next hour, not the whole year.", "Tiny habits grow into big changes.", "You’ve handled hard days before, and you’ll handle this one.", "Clear mind, kind heart, one next step.", "Celebrate the small wins; they add up.", "Plan it, breathe, begin.", "Good things are built a little at a time.", "Show up today; future you will say thanks.", "It’s okay to start messy.", "Energy goes where your attention flows.", "A little progress each day adds up to big results.", "Choose what matters most, then do it first.", "Breathe in calm, breathe out the extra worry.", "Every checkmark is a tiny victory.", "Try your best, then rest well.", "Your 2027 starts with today.", "Dream big, plan small, move daily.", "Trust the process and keep going.", "Make space for the work and for the joy.", "You are doing better than you think."];
+const quote = (o = 0) => { const d = new Date(); return QUOTES[(Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5) + o) % QUOTES.length]; };
+const COL = { work: '#8b6fe0', off: '#ff8a65' };   // card colours on the home page
+const inPer = d => per === 'day' ? d === today : per === 'week' ? mon(d) === mon(today) : d.slice(0, 7) === today.slice(0, 7);
+const wib = () => new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });  // Jakarta time (WIB), e.g. 15:00:42
+const tick = () => { const c = $('#clk'); if (c) c.textContent = wib(); };
+setInterval(tick, 1000);
+function renderHome() {
+  const h = +wib().slice(0, 2), hi = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening', ks = Object.keys(CFG.spaces);
+  $('#hero').innerHTML = `<h1>${hi}, Angela</h1><p class="mut" style="margin:4px 0 0">${fmt(today, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</p><div class="clk"><span id="clk"></span> <small>WIB</small></div>`;
+  tick();
+  const prog = ks.map(k => { const s = CFG.spaces[k], t = S[k].t.filter(x => inPer(x.d)), dn = t.filter(x => x.x).length, pct = t.length ? Math.round(dn / t.length * 100) : 0;
+    return `<div class="card glass" style="--acc:${COL[k]}"><div class="row"><h3>${s.icon} ${s.name}</h3><span class="mut">${{ day: 'Today', week: 'This week', month: 'This month' }[per]}</span></div>
+    <div class="pct">${pct}<small>%</small><span class="mut">${dn} of ${t.length} tasks done</span></div><div class="bar">${pills(t.length || 8, i => i < dn ? 'on' : '')}</div>
+    ${k === 'work' ? `<p class="mut" style="margin:0;font-size:12px">2027 master plan: ${PLAN.filter((_, i) => S.work.p[i] === 2).length} of ${PLAN.length} workstreams done</p>` : ''}</div>`; }).join('');
+  S.home = S.home || { n: {} };   // the single Home notepad
+  const notes = `<div class="card glass"><h3>📝 Notes</h3><textarea data-s="home" data-k="pad" placeholder="Write anything you want to remember…">${esc(S.home.n.pad || '')}</textarea></div><div class="card glass qt" style="display:flex;flex-direction:column;justify-content:center"><span>🌸</span><p>“${quote(15)}”</p><small>A second reminder · changes every day</small></div>`;
+  $('#app').className = 'cols full';
+  $('#app').innerHTML = `<main class="hm"><div class="card glass qt"><span>✨</span><p>“${quote()}”</p><small>Today’s motivation · a new one every day</small></div>
+    <div class="row"><h3>Progress</h3><div class="per">${[['day', 'Day'], ['week', 'Week'], ['month', 'Month']].map(p => `<button class="${p[0] === per ? 'on' : ''}" data-a="per" data-v="${p[0]}">${p[1]}</button>`).join('')}</div></div>
+    <div class="g2">${prog}</div><div class="g2">${notes}</div></main>`;
+}
+function render() {
+  document.documentElement.dataset.space = space;
+  $('#sw').innerHTML = [['home', { icon: '🏠', name: 'Home' }], ...Object.entries(CFG.spaces)].map(([k, s]) => `<button class="${k === space ? 'on' : ''}" data-a="space" data-v="${k}">${s.icon} ${s.name}</button>`).join('');
+  $('#sub').style.display = space === 'home' ? 'none' : '';
+  $('#ban').style.display = space === 'home' ? 'none' : '';
+  if (space === 'home') return renderHome();
+  const sp = CFG.spaces[space];
+  if (!views().some(v => v[0] === view)) view = 'hour';
+  $('#ban').innerHTML = `<b>${sp.tag}</b>${sp.msg}`;
+  const t = T(date), dn = t.filter(x => x.x).length, ms = CFG.mascots.filter(m => m[0] !== 'plan' || space === 'work');
+  $('#hero').innerHTML = `<div class="dn"><button data-a="go" data-v="-1">‹</button><span>${fmt(date, { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' })}</span><button data-a="go" data-v="1">›</button><button data-a="go" data-v="0">Today</button></div>
+    <h1>Your ${space === 'work' ? 'workday' : 'day off'}</h1>
+    <p class="mut" style="margin:4px 0">${t.length} tasks / ${dn} done / ${t.length - dn} left / ${items(date).length} notes</p>
+    <div class="mascs">${ms.map((m, i) => `<button class="mb ${m[0] === view ? 'on' : ''}" data-a="view" data-v="${m[0]}"><div class="m s${i}" style="--c:${m[3]}"><i></i><i></i><b></b><u></u><u></u></div><div class="chip">${m[1]}<small>${m[2]}</small></div></button>`).join('')}</div>`;
+  $('#sub').innerHTML = views().map(v => `<button class="${v[0] === view ? 'on' : ''}" data-a="view" data-v="${v[0]}">${v[1]}</button>`).join('');
+  const main = { hour: vHour, day: vDay, week: vWeek, month: vMonth, plan: vPlan }[view]();
+  $('#app').className = 'cols' + (view === 'plan' ? ' full' : '');
+  $('#app').innerHTML = `<main>${main}</main>` + (view === 'plan' ? '' : side());
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a, v = b.dataset.v;
+  if (a === 'space') space = v;
+  else if (a === 'wx') { wxLoad(true); return; }
+  else if (a === 'per') per = v;
+  else if (a === 'view') view = v;
+  else if (a === 'day') { date = b.dataset.d; view = 'day'; }
+  else if (a === 'go') { if (v === '0') date = today; else if (view === 'week') date = add(date, 7 * v);
+    else if (view === 'month') { const d = parse(date.slice(0, 8) + '01'); d.setMonth(d.getMonth() + +v); date = iso(d); } else date = add(date, +v); }
+  else if (a === 'tog') S[space].t[b.dataset.i].x = !S[space].t[b.dataset.i].x;
+  else if (a === 'del') S[space].t.splice(b.dataset.i, 1);
+  save(); render();
+});
+document.addEventListener('input', e => { const k = e.target.dataset.k, s = e.target.dataset.s || space; if (!k) return;
+  e.target.value ? S[s].n[k] = e.target.value : delete S[s].n[k]; save(); });
+document.addEventListener('change', e => { if (e.target.dataset.p == null) return; S.work.p[e.target.dataset.p] = +e.target.value; save(); render(); });
+document.addEventListener('keydown', e => { if (e.target.id !== 'nt' || e.key !== 'Enter' || !e.target.value.trim()) return;
+  S[space].t.push({ t: e.target.value.trim(), d: date, x: false }); save(); render(); $('#nt').focus(); });
+render();
+wxShow(); wxLoad(); setInterval(() => wxLoad(), 18e5);
+</script>
+</body>
+</html>
